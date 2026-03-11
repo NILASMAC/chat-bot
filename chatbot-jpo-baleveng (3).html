@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0f1626">
+<title>Assistant JPO - LTB</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#080d1a;--surface:#0f1626;--surface2:#172035;--border:#1f2d47;
+  --gold:#f59e0b;--green:#16a34a;--red:#dc2626;--gold-dim:#f59e0b18;
+  --text:#eef2ff;--muted:#7a8db0;--bot-bg:#131d30;--user-bg:#b86e00;--r:16px;
+}
+html{height:100%;height:100dvh;overflow:hidden}
+body{
+  font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);
+  display:flex;flex-direction:column;height:100%;height:100dvh;overflow:hidden;
+  max-width:860px;margin:0 auto;position:fixed;width:100%;left:50%;transform:translateX(-50%);
+}
+header{
+  flex-shrink:0;display:flex;align-items:center;gap:10px;padding:0 14px;
+  height:56px;min-height:56px;background:var(--surface);border-bottom:1px solid var(--border);position:relative;
+}
+header::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:linear-gradient(to bottom,var(--red) 33%,var(--gold) 33% 66%,var(--green) 66%);
+}
+.logo{
+  width:36px;height:36px;min-width:36px;border-radius:50%;
+  background:linear-gradient(135deg,var(--gold),var(--red));
+  display:flex;align-items:center;justify-content:center;font-size:17px;
+  animation:glow 3s ease-in-out infinite;
+}
+@keyframes glow{0%,100%{box-shadow:0 0 8px #f59e0b44}50%{box-shadow:0 0 22px #f59e0baa}}
+.hinfo{flex:1;min-width:0}
+.hinfo h1{
+  font-family:'Syne',sans-serif;font-size:clamp(0.65rem,3.5vw,0.88rem);font-weight:800;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2;
+}
+.hsub{font-size:clamp(0.55rem,2.5vw,0.65rem);color:var(--gold);display:flex;align-items:center;gap:4px;margin-top:2px}
+.dot{width:5px;height:5px;min-width:5px;border-radius:50%;background:var(--green);animation:blink 2s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
+.badge{
+  flex-shrink:0;font-family:'Syne',sans-serif;font-size:clamp(0.45rem,1.8vw,0.55rem);
+  font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);
+  border:1px solid var(--gold);padding:3px 7px;border-radius:20px;white-space:nowrap;
+}
+@media(max-width:340px){.badge{display:none}}
+.chips{
+  flex-shrink:0;height:42px;min-height:42px;display:flex;align-items:center;gap:6px;
+  padding:0 12px;background:var(--surface);border-bottom:1px solid var(--border);
+  overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;user-select:none;
+}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  flex-shrink:0;font-size:clamp(0.6rem,2.5vw,0.68rem);font-weight:500;padding:5px 11px;
+  border-radius:20px;cursor:pointer;border:1px solid var(--border);background:var(--surface2);
+  color:var(--muted);transition:all .15s;white-space:nowrap;-webkit-tap-highlight-color:transparent;
+  min-height:30px;display:flex;align-items:center;
+}
+.chip:hover,.chip:active{border-color:var(--gold);color:var(--gold);background:var(--gold-dim);transform:scale(.96)}
+#chat{
+  flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;padding:14px 12px 8px;display:flex;flex-direction:column;
+  gap:11px;scrollbar-width:thin;scrollbar-color:var(--border) transparent;
+}
+.wcard{
+  background:linear-gradient(135deg,var(--surface2),#0d1829);border:1px solid var(--border);
+  border-top:3px solid var(--gold);border-radius:var(--r);padding:16px 14px;
+  text-align:center;align-self:center;max-width:380px;width:100%;
+}
+.wcard .flags{font-size:1.5rem;margin-bottom:6px}
+.wcard h2{font-family:'Syne',sans-serif;font-size:clamp(0.8rem,3.5vw,0.96rem);font-weight:800;color:var(--gold);margin-bottom:4px;line-height:1.3}
+.wcard .school{font-size:clamp(0.6rem,2.2vw,0.65rem);color:var(--muted);margin-bottom:8px;line-height:1.5}
+.wcard p{font-size:clamp(0.72rem,2.8vw,0.78rem);color:var(--muted);line-height:1.6}
+.row{display:flex;align-items:flex-end;gap:7px;animation:rise .22s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.row.user{flex-direction:row-reverse}
+.av{width:28px;height:28px;min-width:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.av.bot{background:linear-gradient(135deg,var(--gold),var(--red))}
+.av.user{background:linear-gradient(135deg,var(--green),#22c55e)}
+@media(max-width:320px){.av{display:none}}
+.bbl{
+  max-width:min(78%,500px);padding:9px 13px;border-radius:var(--r);
+  font-size:clamp(0.78rem,3vw,0.87rem);line-height:1.65;word-break:break-word;overflow-wrap:break-word;
+}
+.bbl.bot{background:var(--bot-bg);border:1px solid var(--border);border-bottom-left-radius:4px;color:var(--text)}
+.bbl.user{background:var(--user-bg);border-bottom-right-radius:4px;color:#fff}
+.bbl strong{color:var(--gold)}.bbl em{color:#a0b4d8}
+.typing{display:flex;gap:5px;padding:3px 1px}
+.typing span{width:6px;height:6px;border-radius:50%;background:var(--gold);animation:hop 1.2s infinite}
+.typing span:nth-child(2){animation-delay:.2s}.typing span:nth-child(3){animation-delay:.4s}
+@keyframes hop{0%,80%,100%{transform:translateY(0);opacity:.3}40%{transform:translateY(-5px);opacity:1}}
+.izone{
+  flex-shrink:0;padding:9px 12px;
+  padding-bottom:max(9px,env(safe-area-inset-bottom,9px));
+  background:var(--surface);border-top:1px solid var(--border);
+}
+.iwrap{
+  display:flex;align-items:flex-end;gap:8px;background:var(--surface2);
+  border:1.5px solid var(--border);border-radius:26px;padding:6px 6px 6px 14px;
+  transition:border-color .2s,box-shadow .2s;
+}
+.iwrap:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px #f59e0b15}
+#inp{
+  flex:1;background:transparent;border:none;outline:none;color:var(--text);
+  font-family:'DM Sans',sans-serif;font-size:16px;resize:none;max-height:96px;line-height:1.5;padding:2px 0;
+}
+#inp::placeholder{color:var(--muted)}
+#sendBtn{
+  width:36px;height:36px;min-width:36px;border-radius:50%;
+  background:linear-gradient(135deg,var(--gold),var(--red));border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  box-shadow:0 3px 10px #f59e0b44;transition:transform .13s,opacity .13s;
+  -webkit-tap-highlight-color:transparent;
+}
+#sendBtn:hover{transform:scale(1.08)}#sendBtn:active{transform:scale(.92)}
+#sendBtn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+#sendBtn svg{width:15px;height:15px;fill:#fff}
+.hint{text-align:center;font-size:0.56rem;color:var(--muted);margin-top:5px;opacity:.6}
+@media(min-width:600px){
+  body{position:relative;left:auto;transform:none;border-left:1px solid var(--border);border-right:1px solid var(--border);background:#040810}
+  #chat{padding:20px 18px 8px}.izone{padding:10px 18px max(12px,env(safe-area-inset-bottom,12px))}
+  .chips{padding:0 18px;gap:8px}.chip{font-size:0.7rem}.bbl{max-width:60%}.hinfo h1{font-size:0.9rem}
+}
+@media(min-width:860px){.bbl{max-width:52%}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">&#128295;</div>
+  <div class="hinfo">
+    <h1>Lycee Technique de Baleveng</h1>
+    <div class="hsub"><span class="dot"></span>Assistant JPO &middot; En ligne</div>
+  </div>
+  <div class="badge">Portes Ouvertes</div>
+</header>
+
+<div class="chips">
+  <div class="chip" onclick="ask('Quelles sont les filieres ?')">&#9881;&#65039; Filieres</div>
+  <div class="chip" onclick="ask('Quels diplomes peut-on obtenir ?')">&#128220; Diplomes</div>
+  <div class="chip" onclick="ask('Comment s inscrire au lycee ?')">&#128221; Inscription</div>
+  <div class="chip" onclick="ask('Quels debouches apres le Bac technique ?')">&#127919; Debouches</div>
+  <div class="chip" onclick="ask('Quelle filiere me conseilles-tu ?')">&#128161; Orientation</div>
+  <div class="chip" onclick="ask('Ou se situe le lycee ?')">&#128205; Localisation</div>
+  <div class="chip" onclick="ask('Comment se deroule la JPO ?')">&#128197; Programme</div>
+  <div class="chip" onclick="ask('Quelles grandes ecoles apres le Bac ?')">&#127963;&#65039; Grandes ecoles</div>
+</div>
+
+<div id="chat">
+  <div class="wcard">
+    <div class="flags">&#127464;&#127474;&#128295;&#127891;</div>
+    <h2>Bienvenue a la JPO !</h2>
+    <div class="school">Lycee Technique de Baleveng &middot; Nkong-Ni &middot; Menoua &middot; Region Ouest</div>
+    <p>Posez-moi toutes vos questions sur nos filieres, diplomes, orientation ou vie au lycee !</p>
+  </div>
+</div>
+
+<div class="izone">
+  <div class="iwrap">
+    <textarea id="inp" rows="1" placeholder="Posez votre question..." onkeydown="onKey(event)" oninput="grow(this)"></textarea>
+    <button id="sendBtn" onclick="go()" title="Envoyer">
+      <svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2v7z"/></svg>
+    </button>
+  </div>
+  <p class="hint">Propulse par Groq AI &middot; Lycee Technique de Baleveng</p>
+</div>
+
+<script>
+const SYS = "Assistant JPO du Lycee Technique de Baleveng (LTB), Nkong-Ni, Menoua, Ouest Cameroun, 5km de Dschang. Reponds en francais, bienveillant, 3 phrases max, quelques emojis. LTB: public, MINESEC, meilleur lycee de Nkong-Ni, 36 laureats AB+. Cycles: 1er(6e-3e)=CAP, 2nd(2nde-Tle)=Probatoire+Bac Technique. Filieres: F3 Mecanique, F2/F4 Electrique, F1 Genie Civil, G2/G1 Gestion, NTIC. Debouches: ENSET, IUT, Univ Dschang, ENSP, ESSEC, emploi direct. Inscription: apres CAP(juil-aout), docs=releve+acte+nationalite+photos. Regles: 3 phrases max, ne pas inventer, info inconnue=adresser au personnel present.";
+
+let hist = [], busy = false;
+const KEY = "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";
+const URL = "https://api.groq.com/openai/v1/chat/completions";
+
+function grow(el){el.style.height="auto";el.style.height=Math.min(el.scrollHeight,96)+"px"}
+function onKey(e){if(e.key==="Enter"&&!e.shiftKey&&window.innerWidth>600){e.preventDefault();go()}}
+function scrollEnd(){const c=document.getElementById("chat");requestAnimationFrame(()=>c.scrollTo({top:c.scrollHeight,behavior:"smooth"}))}
+function fmt(t){return t.replace(/\*\*(.*?)\*\*/g,"<strong>$1</strong>").replace(/\*(.*?)\*/g,"<em>$1</em>").replace(/\n/g,"<br>")}
+
+function addMsg(role,text){
+  const c=document.getElementById("chat");
+  const row=document.createElement("div");row.className="row "+role;
+  const av=document.createElement("div");av.className="av "+role;av.textContent=role==="bot"?"🔧":"🙋";
+  const bbl=document.createElement("div");bbl.className="bbl "+role;bbl.innerHTML=fmt(text);
+  row.appendChild(av);row.appendChild(bbl);c.appendChild(row);scrollEnd();
+}
+
+function showDots(){
+  const c=document.getElementById("chat");
+  const row=document.createElement("div");row.id="dots";row.className="row bot";
+  const av=document.createElement("div");av.className="av bot";av.textContent="🔧";
+  const bbl=document.createElement("div");bbl.className="bbl bot";
+  bbl.innerHTML='<div class="typing"><span></span><span></span><span></span></div>';
+  row.appendChild(av);row.appendChild(bbl);c.appendChild(row);scrollEnd();
+}
+
+function hideDots(){document.getElementById("dots")?.remove()}
+
+async function go(preset){
+  if(busy)return;
+  const el=document.getElementById("inp");
+  const msg=(preset||el.value).trim();
+  if(!msg)return;
+  if(!preset){el.value="";el.style.height="auto";}
+  busy=true;
+  document.getElementById("sendBtn").disabled=true;
+  addMsg("user",msg);
+  hist.push({role:"user",content:msg});
+  showDots();
+  try{
+    const res=await fetch(URL,{
+      method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+KEY},
+      body:JSON.stringify({
+        model:"llama-3.3-70b-versatile",
+        messages:[{role:"system",content:SYS},...hist],
+        max_tokens:300,
+        temperature:0.7
+      })
+    });
+    const data=await res.json();
+    hideDots();
+    if(data.error){
+      addMsg("bot","Erreur : "+data.error.message);
+    } else {
+      const reply=data.choices?.[0]?.message?.content||"Desole, reessayez !";
+      addMsg("bot",reply);
+      hist.push({role:"assistant",content:reply});
+    }
+  } catch(e){
+    hideDots();
+    addMsg("bot","Probleme de connexion. Verifiez votre internet !");
+  }
+  busy=false;
+  document.getElementById("sendBtn").disabled=false;
+  el.focus();
+}
+
+function ask(q){go(q)}
+
+addEventListener("load",()=>{
+  setTimeout(()=>{
+    const w="Bienvenue au **Lycee Technique de Baleveng** ! Cameroun 🇨🇲🔧\n\nJe suis votre assistant JPO. Posez-moi toutes vos questions sur nos filieres, diplomes et orientation !\n\nQuelle est votre question ? 😊";
+    addMsg("bot",w);
+    hist.push({role:"assistant",content:w});
+  },400);
+});
+</script>
+</body>
+</html>
